@@ -35,6 +35,7 @@ export default function App() {
   const t = (en: string, zh: string) => language === 'en' ? en : zh;
   const hostname = window.location.hostname;
   const showDemoAccounts = hostname === 'swimmer.bsoltest.com' ||
+    hostname.endsWith('.onrender.com') ||
     (hostname === 'localhost' && import.meta.env.DEV && import.meta.env.VITE_TEST_DEMO_LOGIN === 'true');
   const generation = useRef(0);
   const profileGeneration = useRef(0);

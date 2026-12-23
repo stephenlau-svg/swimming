@@ -1,0 +1,26 @@
+databases:
+  - name: swimcoach-db
+    plan: free
+    postgresMajorVersion: "17"
+    databaseName: swimming
+    user: swimming
+
+services:
+  - type: web
+    name: swimcoach-pro
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/ready
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: swimcoach-db
+          property: connectionString
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ALLOW_MOCK_PAYMENTS
+        value: "true"
+      - key: AUTO_SEED_DEMO
+        value: "true"
+      - key: SMTP_TLS
+        value: "none"
