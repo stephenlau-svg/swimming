@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwimCoach Pro · Weekly Schedule Preview</title>
+<style>
+:root{font-family:'DM Sans',Arial,'Microsoft JhengHei','Noto Sans TC',sans-serif;color:#153b46;background:#f5f8f7;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid #135f5f;background:#135f5f;color:#fff;border-radius:10px;min-height:42px;padding:8px 14px;font-weight:600}
+button:hover{filter:brightness(.95)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e2a12c;outline-offset:2px}
+.outline{border-color:#c6d5d2;background:#fff;color:#163b43}
+.text-button{background:transparent;color:#135f5f;border-color:transparent;padding:4px 6px;min-height:36px}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{min-height:68px;padding:10px 4%;background:#fff;border-bottom:1px solid #dce6e3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;color:#153b46;text-decoration:none;font-size:19px;font-weight:700}
+.brand-mark{display:grid;place-items:center;background:#135f5f;color:#fff;border-radius:11px;width:36px;height:36px;font-size:26px;line-height:1}
+.brand strong{font-weight:400;color:#578078}
+.header-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.role-bar{display:flex;flex-wrap:wrap;gap:4px;background:#e8f0ef;padding:4px;border-radius:12px}
+.role-btn{border:0;background:transparent;color:#163b43;min-height:36px;padding:6px 12px;border-radius:9px;font-size:13px}
+.role-btn.active{background:#135f5f;color:#fff}
+.preview-banner{background:#e8f5f3;border-bottom:1px solid #c5e2dd;color:#125651;padding:9px 4%;font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+main{max-width:760px;width:100%;margin:0 auto;padding:22px 16px 48px;flex:1}
+h1{font-size:28px;margin:0 0 14px;letter-spacing:-.5px;color:#0e333c}
+h2{font-size:20px;margin:0 0 6px}
+h3{font-size:17px;margin:0}
+p{margin-top:0}
+.muted{color:#5d7370;line-height:1.5}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.3px;color:#48796f;margin:0 0 6px;text-transform:uppercase}
+.panel{background:#fff;border:1px solid #dce6e3;border-radius:14px;padding:18px}
+.section-gap{margin-top:18px}
+.notice{background:#e8f5ed;color:#245b40;border:1px solid #b6d8c3;border-radius:10px;padding:10px 14px;font-size:13px;margin:10px 0}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;background:#e8f2ec;border-radius:20px;color:#42675b;font-weight:600;white-space:nowrap}
+.tag-vacancy-open{background:#d6f1e6;color:#0f4f45}
+.tag-vacancy-low{background:#fce8b8;color:#6e4b00}
+.tag-vacancy-full{background:#e5e9ec;color:#4a5560}
+.tag-makeup{background:#fff2ce;color:#755500}
+.tag-regular{background:#e3f1ee;color:#135f5f}
+.tag-cancelled,.tag-absent{background:#fceae8;color:#9e3229}
+.tag-present{background:#daf3e4;color:#1d633d}
+.tag-ill{background:#fff2ce;color:#755500}
+
+/* Exact compact weekly schedule matching Swim coach weekly schedule.jpg */
+.wk-top-tabs{display:flex;gap:4px;padding:5px;background:#e8f0ef;border-radius:14px;margin:0 0 16px}
+.wk-tab{flex:1;min-height:44px;padding:8px 8px;border:0;border-radius:10px;background:transparent;color:#163b43;font-size:15px;font-weight:600;white-space:nowrap}
+.wk-tab-active{background:#135f5f;color:#fff;box-shadow:0 2px 6px rgba(19,95,95,.2)}
+.wk-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.wk-stepper{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wk-step-btn{width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;border:1px solid #e2e9e7;background:#fff;color:#163b43;font-size:22px;line-height:1;flex-shrink:0}
+.wk-range-btn{flex:1;min-height:46px;padding:8px;border:0;background:transparent;color:#0e333c;font-size:20px;font-weight:700;text-align:center}
+.wk-quick-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wk-level-select{width:100%;min-height:46px;border-radius:12px;border:1px solid #d5e0de;background:#fff;color:#153b46;padding:8px 12px;font-size:15px}
+.wk-vac-btn{width:100%;min-height:46px;border-radius:12px;border:1px solid #d5e0de;background:#fff;color:#153b46;font-size:15px;font-weight:600;padding:8px 12px}
+.wk-vac-btn-on{background:#135f5f;border-color:#135f5f;color:#fff}
+.wk-venue-block{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:4px}
+.wk-venue-title{margin:2px 0 0;font-size:15px;color:#153b46}
+.wk-venue-title span{color:#52677a;font-weight:400}
+.wk-table-scroll{width:100%;overflow-x:auto;border:1px solid #e2eae8;border-radius:14px;background:#fff;-webkit-overflow-scrolling:touch}
+.wk-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:350px}
+.wk-table thead th{background:#ebf2f2;color:#153b46;padding:8px 2px;text-align:center;font-size:13px;border-bottom:1px solid #dde7e5}
+.wk-corner{width:52px;font-weight:600;color:#52677a!important;font-size:12px!important}
+.wk-th-dow{display:block;font-weight:600;font-size:12px;opacity:.88}
+.wk-th strong{display:block;font-size:15px;line-height:1.25}
+.wk-th-today{background:#135f5f!important;color:#fff!important;border-radius:10px}
+.wk-th-closed{background:#fceae8!important;color:#9e3229!important}
+.wk-time{padding:12px 4px;font-size:13px;font-weight:700;color:#314b52;text-align:center;border-bottom:1px solid #edf2f1;font-variant-numeric:tabular-nums}
+.wk-cell{padding:5px 3px;text-align:center;vertical-align:middle;border-bottom:1px solid #edf2f1}
+.wk-cell-closed{background:#fceae8}
+.wk-dash{color:#8c9ea3;font-size:14px}
+.wk-off{color:#9e3229;font-size:13px;font-weight:600}
+.wk-tile{width:100%;min-height:54px;padding:6px 2px;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2;font-weight:600}
+.wk-tile-lvl{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.wk-tile-frac{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.wk-tile-open{background:#d6f1e6;color:#0f4f45}
+.wk-tile-low{background:#fce8b8;color:#6e4b00}
+.wk-tile-full{background:#e5e9ec;color:#4a5560}
+.wk-tile-cancelled{background:#fceae8;color:#9e3229;min-height:44px}
+.wk-tile-selected{box-shadow:0 0 0 2.5px #135f5f}
+.wk-makeup-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c2410c}
+.wk-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:4px 2px;font-size:13px;color:#3b5359}
+.wk-legend-item{display:inline-flex;align-items:center;gap:6px}
+.wk-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.wk-dot-open{background:#32a386}
+.wk-dot-low{background:#f0ad2b}
+.wk-dot-full{background:#9aa5b1}
+.wk-dot-closed{background:#e56b5b}
+
+/* Detail panel revealed ONLY on clicking a session */
+.detail-card{margin-top:16px;display:grid;gap:14px;border:1.5px solid #135f5f;box-shadow:0 8px 24px rgba(19,95,95,.08)}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:#f7faf9;border:1px solid #e0eae8;border-radius:10px;padding:10px 12px;font-size:12px;color:#52677a}
+.stat strong{display:block;font-size:18px;color:#135f5f}
+.roster-list{list-style:none;padding:0;margin:0}
+.roster-list li{padding:11px 0;border-bottom:1px solid #e6eeeb;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.roster-list li:last-child{border-bottom:0}
+.student-link{background:transparent;border:0;padding:0;min-height:0;color:#135f5f;font-weight:700;text-align:left}
+.student-link:hover{text-decoration:underline}
+.makeup-banner{background:#e8f5f3;color:#125651;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0}
+
+/* Attendance matrix table (Tick / Cross / Open + dropdown) */
+.matrix-scroll{width:100%;overflow-x:auto;border:1px solid #dce6e3;border-radius:12px;background:#fff}
+.matrix-table{width:100%;border-collapse:separate;border-spacing:0;min-width:620px}
+.matrix-table th,.matrix-table td{border-bottom:1px solid #e6eeeb;border-right:1px solid #e6eeeb;padding:9px 10px;vertical-align:top;text-align:left;font-size:12px}
+.matrix-table thead th{background:#f5f9f9}
+.matrix-sticky{position:sticky;left:0;background:#fff;z-index:2;min-width:130px;box-shadow:2px 0 0 #e6eeeb}
+.matrix-table thead .matrix-sticky{background:#f5f9f9;z-index:3}
+.matrix-cell-open{background:#fbfdfd}
+.matrix-cell-present{background:#eaf6ef}
+.matrix-cell-absent{background:#fdf1f0}
+.matrix-cell-ill{background:#fff6d9}
+.matrix-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+.matrix-mark{min-height:34px;padding:3px 6px;font-size:14px;font-weight:700;border-radius:8px;border:1px solid #c5d6d3;background:#fff;color:#395c57}
+.matrix-mark-tick.active{background:#1f7a53;border-color:#1f7a53;color:#fff}
+.matrix-mark-cross.active{background:#c43b3b;border-color:#c43b3b;color:#fff}
+.matrix-mark-open.active{background:#e3efea;border-color:#135f5f;color:#135f5f}
+.matrix-select{width:100%;min-height:34px;padding:4px 6px;font-size:12px;border-radius:7px;border:1px solid #bdcecc;background:#fff;color:#153b46}
+.filter-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.filter-panel label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:#3b5359}
+.filter-panel select,.filter-panel input{width:100%;min-height:40px;border:1px solid #c6d5d2;border-radius:8px;padding:6px 10px;background:#fff}
+.student-picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.student-chip{border:1px solid #c6d5d2;background:#fff;color:#153b46;border-radius:20px;min-height:36px;padding:5px 12px;font-size:13px}
+.student-chip.active{background:#135f5f;color:#fff;border-color:#135f5f}
+footer{padding:14px 4%;font-size:12px;color:#738a83;text-align:center;border-top:1px solid #e1e9e5;background:#fff}
+@media(max-width:520px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#top" onclick="return false"><span class="brand-mark" aria-hidden="true">≈</span><span>SwimCoach <strong>Pro</strong></span></a>
+    <div class="header-controls">
+      <div class="role-bar" id="roleBar"></div>
+      <button type="button" class="outline" id="langBtn"></button>
+    </div>
+  </header>
+  <div class="preview-banner" id="banner"></div>
+  <main id="main"></main>
+  <footer id="footer"></footer>
+</div>
+
+<script>
+// Standalone preview matching "Swim coach weekly schedule.jpg" as the initial weekly view.
+// Session details (students, profile links, Regular/Make-up tags, Make-up classmates, ✓/✕/○ attendance) appear ONLY on clicking a session!
+let lang = 'en';
+let role = 'coach'; // 'coach' | 'student' | 'parent' | 'admin'
+let view = 'schedule'; // 'schedule' | 'profile'
+let mode = 'week'; // 'week' | 'list' | 'matrix'
+let filtersOpen = false;
+let weekIndex = 0;
+let levelFilter = '';
+let venueFilter = '';
+let vacanciesOnly = false;
+let selectedSessionId = null; // null on initial load -> details hidden until clicked!
+let selectedStudentId = 'amy';
+let statusToast = '';
+let matrixDraft = {};
+
+const t = (en, zh) => lang === 'en' ? en : zh;
+
+const students = {
+  amy:  { id: 'amy',  name: 'Amy Chan (莊太家姐)', level: { en: 'Elementary', zh: '初班' }, credits: 5, expiry: '28 Feb 2027', guardian: true },
+  ben:  { id: 'ben',  name: 'Ben Chan (莊太細)',   level: { en: 'Elementary', zh: '初班' }, credits: 6, expiry: '28 Feb 2027', guardian: true },
+  chloe:{ id: 'chloe',name: 'Chloe Mao (毛太)',    level: { en: 'Elementary', zh: '初班' }, credits: 4, expiry: '15 Mar 2027', guardian: false },
+  anson:{ id: 'anson',name: 'Anson Ng (吳太)',     level: { en: 'Elementary', zh: '初班' }, credits: 7, expiry: '31 Mar 2027', guardian: false },
+  daisy:{ id: 'daisy',name: 'Daisy Kwok (郭太)',   level: { en: 'Elementary', zh: '初班' }, credits: 3, expiry: '31 Jan 2027', guardian: false },
+  gavin:{ id: 'gavin',name: 'Gavin Ni (倪太 1)',   level: { en: 'Beginner',   zh: '幼兒初班' }, credits: 6, expiry: '15 Mar 2027', guardian: false },
+  jade: { id: 'jade', name: 'Jade Chan (陳太)',    level: { en: 'Beginner',   zh: '幼兒初班' }, credits: 5, expiry: '15 Mar 2027', guardian: false },
+};
+
+const weeks = [
+  {
+    label: { en: '15 Dec – 21 Dec', zh: '12月15日 – 12月21日' },
+    days: [
+      { date: '2026-12-15', dow: { en: 'Tue', zh: '週二' }, num: 15, today: true },
+      { date: '2026-12-16', dow: { en: 'Wed', zh: '週三' }, num: 16 },
+      { date: '2026-12-17', dow: { en: 'Thu', zh: '週四' }, num: 17 },
+      { date: '2026-12-18', dow: { en: 'Fri', zh: '週五' }, num: 18 },
+      { date: '2026-12-19', dow: { en: 'Sat', zh: '週六' }, num: 19 },
+      { date: '2026-12-20', dow: { en: 'Sun', zh: '週日' }, num: 20 },
+      { date: '2026-12-21', dow: { en: 'Mon', zh: '週一' }, num: 21 },
+    ],
+  },
+  {
+    label: { en: '22 Dec – 28 Dec', zh: '12月22日 – 12月28日' },
+    days: [
+      { date: '2026-12-22', dow: { en: 'Tue', zh: '週二' }, num: 22 },
+      { date: '2026-12-23', dow: { en: 'Wed', zh: '週三' }, num: 23 },
+      { date: '2026-12-24', dow: { en: 'Thu', zh: '週四' }, num: 24 },
+      { date: '2026-12-25', dow: { en: 'Fri', zh: '週五' }, num: 25 },
+      { date: '2026-12-26', dow: { en: 'Sat', zh: '週六' }, num: 26 },
+      { date: '2026-12-27', dow: { en: 'Sun', zh: '週日' }, num: 27 },
+      { date: '2026-12-28', dow: { en: 'Mon', zh: '週一' }, num: 28 },
+    ],
+  },
+];
+
+// Schedule mirrors "Swim coach weekly schedule.jpg" (Harbour Pool · Free seats / capacity)
+const sessions = [
+  // Week 1: 15 Dec - 21 Dec
+  { id:'s1',  date:'2026-12-16', start:'16:30', end:'17:15', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true,
+    roster:[{bookingId:'b1',studentId:'amy',isMakeup:false,attendance:'present'},{bookingId:'b2',studentId:'ben',isMakeup:false,attendance:null}] }, // 1/3 free (amber)
+  { id:'s2',  date:'2026-12-17', start:'16:30', end:'17:15', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Pool maintenance',zh:'泳池清潔停課'}, coach:'Coach Alex', capacity:3, cancelled:true, series:false, roster:[] }, // Thu 17 Off (Closed)
+  { id:'s3',  date:'2026-12-18', start:'16:30', end:'17:15', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true,
+    roster:[{bookingId:'b3',studentId:'chloe',isMakeup:false,attendance:null}] }, // 2/3 free (amber)
+  { id:'s4',  date:'2026-12-19', start:'16:30', end:'17:30', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Advanced',zh:'高班'}, short:{en:'Adv',zh:'高班'}, title:{en:'Advanced squad',zh:'高班泳隊'}, coach:'Coach Alex', capacity:8, cancelled:false, series:true, roster:[] }, // 8/8 free (green)
+  { id:'s5',  date:'2026-12-20', start:'16:30', end:'17:15', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true,
+    // Amy joins Sunday 16:30 as a MAKE-UP class with Ben & Chloe -> 0/3 free (Full, gray)!
+    roster:[{bookingId:'b4',studentId:'ben',isMakeup:false,attendance:null},{bookingId:'b5',studentId:'chloe',isMakeup:false,attendance:null},{bookingId:'b6',studentId:'amy',isMakeup:true,attendance:null}] },
+  { id:'s6',  date:'2026-12-21', start:'17:00', end:'18:00', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Beginner',zh:'幼兒初班'}, short:{en:'Beg',zh:'幼兒'}, title:{en:'Beginner water confidence',zh:'幼兒適水班'}, coach:'Coach Alex', capacity:10, cancelled:false, series:true,
+    roster:[{bookingId:'b7',studentId:'gavin',isMakeup:false,attendance:null},{bookingId:'b8',studentId:'jade',isMakeup:false,attendance:null},{bookingId:'b9',studentId:'anson',isMakeup:false,attendance:null},{bookingId:'b10',studentId:'daisy',isMakeup:false,attendance:null},{bookingId:'b11',studentId:'ben',isMakeup:true,attendance:null},{bookingId:'b12',studentId:'chloe',isMakeup:false,attendance:null}] }, // 4/10 free (green)
+  { id:'s7',  date:'2026-12-15', start:'18:00', end:'18:45', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true, roster:[] }, // 3/3 free (green)
+  { id:'s8',  date:'2026-12-16', start:'18:00', end:'18:45', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true,
+    roster:[{bookingId:'b13',studentId:'anson',isMakeup:false,attendance:'present'},{bookingId:'b14',studentId:'daisy',isMakeup:false,attendance:'absent'},{bookingId:'b15',studentId:'chloe',isMakeup:true,attendance:null}] }, // 0/3 free (Full, gray)
+  { id:'s9',  date:'2026-12-18', start:'18:00', end:'18:45', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true,
+    roster:[{bookingId:'b16',studentId:'amy',isMakeup:false,attendance:null},{bookingId:'b17',studentId:'daisy',isMakeup:false,attendance:null}] }, // 1/3 free (amber)
+  { id:'s10', date:'2026-12-15', start:'19:00', end:'20:00', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Advanced',zh:'高班'}, short:{en:'Adv',zh:'高班'}, title:{en:'Advanced squad',zh:'高班泳隊'}, coach:'Coach Alex', capacity:8, cancelled:false, series:true, roster:[] }, // 8/8 free (green)
+  { id:'s11', date:'2026-12-19', start:'19:00', end:'20:00', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Advanced',zh:'高班'}, short:{en:'Adv',zh:'高班'}, title:{en:'Advanced squad',zh:'高班泳隊'}, coach:'Coach Alex', capacity:8, cancelled:false, series:true, roster:[] },
+  { id:'s12', date:'2026-12-20', start:'19:00', end:'20:00', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Advanced',zh:'高班'}, short:{en:'Adv',zh:'高班'}, title:{en:'Advanced squad',zh:'高班泳隊'}, coach:'Coach Alex', capacity:8, cancelled:false, series:true, roster:[] },
+  { id:'s13', date:'2026-12-21', start:'19:00', end:'20:00', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Advanced',zh:'高班'}, short:{en:'Adv',zh:'高班'}, title:{en:'Advanced squad',zh:'高班泳隊'}, coach:'Coach Alex', capacity:8, cancelled:false, series:true, roster:[] },
+  // Week 2: 22 Dec - 28 Dec
+  { id:'s14', date:'2026-12-23', start:'16:30', end:'17:15', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true,
+    roster:[{bookingId:'b18',studentId:'amy',isMakeup:false,attendance:null}] },
+  { id:'s15', date:'2026-12-26', start:'16:30', end:'17:15', venueId:'hp', venue:{en:'Harbour Pool',zh:'海港泳池'}, level:{en:'Elementary',zh:'初班'}, short:{en:'Elem',zh:'初班'}, title:{en:'Elementary group',zh:'初班小組'}, coach:'Coach Alex', capacity:3, cancelled:false, series:true,
+    roster:[{bookingId:'b19',studentId:'ben',isMakeup:false,attendance:null},{bookingId:'b20',studentId:'chloe',isMakeup:false,attendance:null}] },
+];
+
+function vacancyOf(s) {
+  const booked = s.roster.length;
+  const free = Math.max(0, s.capacity - booked);
+  const status = s.cancelled ? 'cancelled' : free === 0 ? 'full' : free <= 2 ? 'low' : 'open';
+  return { booked, free, capacity: s.capacity, status };
+}
+
+function vacancyText(v) {
+  if (v.status === 'cancelled') return t('Closed', '停課');
+  if (v.free === 0) return t('Full', '已滿額');
+  return t(`${v.free} free`, `剩餘 ${v.free} 位`);
+}
+
+function attendanceLabel(val) {
+  if (val === 'present') return t('✓ Present', '✓ 出席');
+  if (val === 'absent') return t('✕ Absent', '✕ 缺席');
+  if (val === 'ill') return t('Ill', '病假');
+  return t('○ Open', '○ 待選');
+}
+
+function visibleSessionsForRole() {
+  const w = weeks[weekIndex];
+  const dateSet = new Set(w.days.map(d => d.date));
+  return sessions.filter(s => {
+    if (!dateSet.has(s.date)) return false;
+    if (venueFilter && s.venueId !== venueFilter) return false;
+    if ((role === 'student' || role === 'parent') && view === 'schedule') {
+      if (!s.roster.some(r => r.studentId === selectedStudentId)) return false;
+    }
+    if (levelFilter && s.level.en !== levelFilter) return false;
+    if (vacanciesOnly) {
+      const v = vacancyOf(s);
+      if (v.status === 'full' || v.status === 'cancelled') return false;
+    }
+    return true;
+  });
+}
+
+function renderTopBar() {
+  const roles = [
+    ['coach', t('Coach', '教練')],
+    ['student', t('Student (Amy)', '學員 (Amy)')],
+    ['parent', t('Guardian', '家長')],
+    ['admin', t('Admin', '管理員')],
+  ];
+  document.getElementById('roleBar').innerHTML = roles.map(([id, label]) =>
+    `<button type="button" class="role-btn${role === id ? ' active' : ''}" data-role="${id}">${label}</button>`
+  ).join('');
+  document.getElementById('langBtn').textContent = t('繁體中文', 'English');
+  document.getElementById('banner').innerHTML = `<span><strong>${t('Compact weekly schedule preview', '精簡每週課表互動預覽')}</strong> — ${t(
+    'Initial view shows only the clean vacancy grid. Click any session tile (e.g. Wed 16:30 Elem 1/3 or Sun 16:30 Elem 0/3) to open its details, student links, Regular/Make-up info, and ✓/✕/○ attendance.',
+    '初始畫面只顯示精簡的剩餘名額課表。點擊任何課節方格（如週三 16:30 初班 1/3 或週日 16:30 初班 0/3）即可展開詳情、學生連結、原班／補堂及 ✓/✕/○ 點名。'
+  )}</span>`;
+}
+
+function renderCompactGrid(list) {
+  const w = weeks[weekIndex];
+  const isStudentMode = role === 'student' || role === 'parent';
+  const venueNames = [...new Set(list.map(s => s.venue[lang]))];
+  const allLevels = [...new Set(sessions.map(s => s.level.en))];
+
+  const gridBlocks = (venueNames.length ? venueNames : [t('Harbour Pool', '海港泳池')]).map(venueName => {
+    const venueSessions = list.filter(s => s.venue[lang] === venueName);
+    const times = [...new Set(venueSessions.map(s => s.start))].sort();
+    const closedDays = new Set(w.days.map(d => d.date).filter(day => {
+      const onDay = venueSessions.filter(s => s.date === day);
+      return onDay.length > 0 && onDay.every(s => s.cancelled);
+    }));
+
+    return `
+      <section class="wk-venue-block">
+        <p class="wk-venue-title"><strong>${venueName}</strong> <span>· ${t('Free seats / capacity', '剩餘名額 / 總名額')}</span></p>
+        <div class="wk-table-scroll">
+          <table class="wk-table">
+            <thead>
+              <tr>
+                <th class="wk-corner">${t('HKT', '香港')}</th>
+                ${w.days.map(d => {
+                  const closed = closedDays.has(d.date);
+                  return `<th class="wk-th${d.today ? ' wk-th-today' : ''}${closed ? ' wk-th-closed' : ''}">
+                    <span class="wk-th-dow">${d.dow[lang]}</span>
+                    <strong>${d.num}</strong>
+                  </th>`;
+                }).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${times.length === 0
+                ? `<tr><td colspan="8" style="padding:24px;text-align:center;color:#5d7370">${t('No classes match the current filter.', '沒有符合篩選條件的課堂。')}</td></tr>`
+                : times.map(time => `<tr>
+                    <th class="wk-time">${time}</th>
+                    ${w.days.map(d => {
+                      const closed = closedDays.has(d.date);
+                      const matches = venueSessions.filter(s => s.date === d.date && s.start === time);
+                      if (matches.length === 0) {
+                        return `<td class="wk-cell${closed ? ' wk-cell-closed' : ''}">${closed ? `<span class="wk-off">${t('Off', '停課')}</span>` : '<span class="wk-dash">–</span>'}</td>`;
+                      }
+                      return `<td class="wk-cell${closed ? ' wk-cell-closed' : ''}">
+                        ${matches.map(s => {
+                          const v = vacancyOf(s);
+                          const active = selectedSessionId === s.id;
+                          const studentEntry = isStudentMode ? s.roster.find(r => r.studentId === selectedStudentId) : null;
+                          if (s.cancelled) {
+                            return `<button type="button" class="wk-tile wk-tile-cancelled${active ? ' wk-tile-selected' : ''}" data-select="${s.id}"><span class="wk-off">${t('Off', '停課')}</span></button>`;
+                          }
+                          return `<button type="button" class="wk-tile wk-tile-${v.status}${active ? ' wk-tile-selected' : ''}" data-select="${s.id}">
+                            <span class="wk-tile-lvl">${s.short[lang]}${studentEntry && studentEntry.isMakeup ? '<i class="wk-makeup-dot" title="Make-up"></i>' : ''}</span>
+                            <strong class="wk-tile-frac">${v.free}/${v.capacity}</strong>
+                          </button>`;
+                        }).join('')}
+                      </td>`;
+                    }).join('')}
+                  </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }).join('');
+
+  return `
+    <div class="wk-shell">
+      <div class="wk-stepper">
+        <button type="button" class="wk-step-btn" data-week="prev" ${weekIndex === 0 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''} aria-label="Previous week">‹</button>
+        <button type="button" class="wk-range-btn" data-week="this">${w.label[lang]}</button>
+        <button type="button" class="wk-step-btn" data-week="next" ${weekIndex === weeks.length - 1 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''} aria-label="Next week">›</button>
+      </div>
+
+      <div class="wk-quick-filters">
+        <select class="wk-level-select" id="levelFilter" aria-label="Filter level">
+          <option value="">${t('All levels', '所有程度')}</option>
+          ${allLevels.map(lvl => `<option value="${lvl}"${levelFilter === lvl ? ' selected' : ''}>${lvl}</option>`).join('')}
+        </select>
+        <button type="button" class="wk-vac-btn${vacanciesOnly ? ' wk-vac-btn-on' : ''}" data-vac-only="1">${t('Vacancies only', '只顯示有空位')}</button>
+      </div>
+
+      ${gridBlocks}
+
+      <div class="wk-legend">
+        <span class="wk-legend-item"><i class="wk-dot wk-dot-open"></i>${t('3+ free', '3+ 空位')}</span>
+        <span class="wk-legend-item"><i class="wk-dot wk-dot-low"></i>${t('1–2 free', '1–2 空位')}</span>
+        <span class="wk-legend-item"><i class="wk-dot wk-dot-full"></i>${t('Full', '已滿額')}</span>
+        <span class="wk-legend-item"><i class="wk-dot wk-dot-closed"></i>${t('Closed', '停課')}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderSessionDetail(s) {
+  const v = vacancyOf(s);
+  const staff = role === 'coach' || role === 'admin';
+  const regulars = s.roster.filter(r => !r.isMakeup);
+  const makeups = s.roster.filter(r => r.isMakeup);
+  const myEntry = !staff ? s.roster.find(r => r.studentId === selectedStudentId) : null;
+  const pendingForSession = s.roster.filter(r => !r.attendance && matrixDraft[`${s.id}:${r.bookingId}`]).length;
+
+  return `
+    <section class="panel detail-card" aria-label="Session details">
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">${s.date} · ${s.start}–${s.end} ${t('HKT', '香港時間')}</p>
+          <h2>${s.title[lang]}</h2>
+          <p class="muted" style="margin:0">${s.venue[lang]} · ${s.coach} · ${s.level[lang]}</p>
+          <div class="detail-tags">
+            <span class="tag tag-vacancy-${v.status}">${v.free}/${v.capacity} · ${vacancyText(v)}</span>
+            ${s.series ? `<span class="tag">${t('Weekly series', '每週系列')}</span>` : ''}
+            ${myEntry ? `<span class="tag ${myEntry.isMakeup ? 'tag-makeup' : 'tag-regular'}">${myEntry.isMakeup ? t('Make-up class', '補堂課堂') : t('Regular class', '原班課堂')}</span>` : ''}
+            ${myEntry ? `<span class="tag ${myEntry.attendance === 'present' ? 'tag-present' : myEntry.attendance === 'absent' ? 'tag-absent' : myEntry.attendance === 'ill' ? 'tag-ill' : ''}">${attendanceLabel(myEntry.attendance)}</span>` : ''}
+          </div>
+        </div>
+        <button type="button" class="text-button" data-select="${s.id}">${t('✕ Close', '✕ 關閉')}</button>
+      </div>
+
+      ${!s.cancelled ? `
+        <div class="stats">
+          <div class="stat"><strong>${v.booked}/${v.capacity}</strong>${t('Booked', '已報名')}</div>
+          <div class="stat"><strong>${regulars.length}</strong>${t('Regular', '原班')}</div>
+          <div class="stat"><strong>${makeups.length}</strong>${t('Make-up', '補堂')}</div>
+          <div class="stat"><strong>${v.free}</strong>${t('Free seats', '剩餘空位')}</div>
+        </div>
+      ` : `<p class="muted">${t('This session was closed by the school.', '此課堂已由學校停課取消。')}</p>`}
+
+      ${staff && !s.cancelled ? `
+        ${makeups.length > 0 ? `<p class="makeup-banner">${t('Regular', '原班')}：${regulars.map(r => students[r.studentId].name).join(', ') || t('None', '無')} · ${t('Make-up', '補堂')}：${makeups.map(r => students[r.studentId].name).join(', ')}</p>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>${t('Students & attendance (✓ / ✕ / ○)', '學生名單與點名（✓ / ✕ / ○）')}</strong>
+          ${s.roster.some(r => !r.attendance) ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="outline" style="min-height:34px;padding:4px 10px;font-size:12px" data-col-mark="${s.id}:present">${t('All ✓', '全選 ✓')}</button>
+            <button type="button" class="outline" style="min-height:34px;padding:4px 10px;font-size:12px" data-col-mark="${s.id}:">${t('Open ○', '待選 ○')}</button>
+            <button type="button" style="min-height:34px;padding:4px 10px;font-size:12px" data-matrix-save="${s.id}" ${pendingForSession === 0 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>${t(`Save (${pendingForSession})`, `儲存（${pendingForSession}）`)}</button>
+          </div>` : ''}
+        </div>
+        ${s.roster.length === 0 ? `<p class="muted">${t('No students booked in this session yet.', '此課節暫未有已報名學生。')}</p>` : `
+          <ul class="roster-list">
+            ${s.roster.map(r => {
+              const st = students[r.studentId];
+              const key = `${s.id}:${r.bookingId}`;
+              const val = r.attendance || matrixDraft[key] || '';
+              const saved = Boolean(r.attendance);
+              return `<li>
+                <div>
+                  <button type="button" class="student-link" data-student="${st.id}">${st.name}</button>
+                  <span class="tag ${r.isMakeup ? 'tag-makeup' : 'tag-regular'}" style="margin-left:6px">${r.isMakeup ? t('Make-up', '補堂') : t('Regular', '原班')}</span>
+                </div>
+                ${saved ? `<div style="display:flex;align-items:center;gap:8px">
+                  <span class="tag ${val === 'present' ? 'tag-present' : val === 'absent' ? 'tag-absent' : 'tag-ill'}">${attendanceLabel(val)}</span>
+                  <button type="button" class="text-button" style="font-size:12px;color:#755500" data-reopen="${key}">${t('Re-open ○', '重開待選')}</button>
+                </div>` : `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <div class="matrix-marks" style="margin:0;width:128px">
+                    <button type="button" class="matrix-mark matrix-mark-tick${val === 'present' ? ' active' : ''}" data-cell="${key}" data-val="${val === 'present' ? '' : 'present'}">✓</button>
+                    <button type="button" class="matrix-mark matrix-mark-cross${val === 'absent' ? ' active' : ''}" data-cell="${key}" data-val="${val === 'absent' ? '' : 'absent'}">✕</button>
+                    <button type="button" class="matrix-mark matrix-mark-open${val === '' ? ' active' : ''}" data-cell="${key}" data-val="">○</button>
+                  </div>
+                  <select class="matrix-select" style="width:auto" data-cell-select="${key}">
+                    <option value=""${val === '' ? ' selected' : ''}>${t('○ Open', '○ 待選')}</option>
+                    <option value="present"${val === 'present' ? ' selected' : ''}>${t('✓ Present', '✓ 出席')}</option>
+                    <option value="absent"${val === 'absent' ? ' selected' : ''}>${t('✕ Absent', '✕ 缺席')}</option>
+                    <option value="ill"${val === 'ill' ? ' selected' : ''}>${t('Ill', '病假')}</option>
+                  </select>
+                </div>`}
+              </li>`;
+            }).join('')}
+          </ul>
+        `}
+      ` : ''}
+
+      ${!staff && myEntry && myEntry.isMakeup ? `
+        <p class="eyebrow" style="margin-top:4px">${t('OTHER STUDENTS IN THIS MAKE-UP SESSION', '補堂同堂其他學生')}</p>
+        <p class="makeup-banner">${t('Regular', '原班')}：${regulars.map(r => students[r.studentId].name).join(', ')} · ${t('Make-up', '補堂')}：${makeups.map(r => students[r.studentId].name).join(', ')}</p>
+        <ul class="roster-list">
+          ${s.roster.map(r => {
+            const st = students[r.studentId];
+            const isSelf = st.id === selectedStudentId;
+            return `<li>
+              <div><strong>${st.name}</strong> ${isSelf ? `<span class="tag">${t('You', '此學員')}</span>` : ''}</div>
+              <span class="tag ${r.isMakeup ? 'tag-makeup' : 'tag-regular'}">${r.isMakeup ? t('Make-up', '補堂') : t('Regular', '原班')}</span>
+            </li>`;
+          }).join('')}
+        </ul>
+      ` : ''}
+    </section>
+  `;
+}
+
+function renderMatrixView(list) {
+  const active = list.filter(s => !s.cancelled && s.roster.length > 0);
+  const byStudent = new Map();
+  for (const s of active) {
+    for (const r of s.roster) {
+      let row = byStudent.get(r.studentId);
+      if (!row) { row = { studentId: r.studentId, name: students[r.studentId].name, bySession: new Map() }; byStudent.set(r.studentId, row); }
+      row.bySession.set(s.id, r);
+    }
+  }
+  const rows = [...byStudent.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const pendingCount = active.reduce((acc, s) => acc + s.roster.filter(r => !r.attendance && matrixDraft[`${s.id}:${r.bookingId}`]).length, 0);
+
+  return `
+    <div class="wk-shell">
+      <div class="wk-stepper">
+        <button type="button" class="wk-step-btn" data-week="prev" ${weekIndex === 0 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>‹</button>
+        <button type="button" class="wk-range-btn" data-week="this">${weeks[weekIndex].label[lang]}</button>
+        <button type="button" class="wk-step-btn" data-week="next" ${weekIndex === weeks.length - 1 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>›</button>
+      </div>
+      <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><strong>${t('Attendance matrix', '點名矩陣表')}</strong><p class="muted" style="margin:2px 0 0;font-size:13px">${t('Mark ✓ Present, ✕ Absent, ○ Open or pick from dropdown.', '以 ✓ 出席、✕ 缺席、○ 待選或下拉選單點名。')}</p></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" data-matrix-save="all" ${pendingCount === 0 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>${t(`Save (${pendingCount})`, `儲存點名（${pendingCount}）`)}</button>
+          <button type="button" class="outline" data-matrix-clear="1" ${pendingCount === 0 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>${t('Reset ○', '重設 ○')}</button>
+        </div>
+      </div>
+      <div class="matrix-scroll">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th class="matrix-sticky">${t('Student', '學員')}</th>
+              ${active.map(s => {
+                const v = vacancyOf(s);
+                return `<th>
+                  <strong>${s.date.slice(5)} ${s.start}</strong><br>
+                  <span>${s.short[lang]}</span> <span class="tag tag-vacancy-${v.status}">${v.free}/${v.capacity}</span>
+                  <div style="display:flex;gap:4px;margin-top:6px">
+                    <button type="button" class="outline" style="min-height:28px;padding:2px 7px;font-size:11px" data-col-mark="${s.id}:present">${t('All ✓', '全選 ✓')}</button>
+                    <button type="button" class="outline" style="min-height:28px;padding:2px 7px;font-size:11px" data-col-mark="${s.id}:">${t('Open ○', '待選 ○')}</button>
+                  </div>
+                </th>`;
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => `<tr>
+              <th class="matrix-sticky"><button type="button" class="student-link" data-student="${row.studentId}">${row.name}</button></th>
+              ${active.map(s => {
+                const r = row.bySession.get(s.id);
+                if (!r) return `<td style="text-align:center;color:#9aa9ad">—</td>`;
+                const key = `${s.id}:${r.bookingId}`;
+                const val = r.attendance || matrixDraft[key] || '';
+                const saved = Boolean(r.attendance);
+                const tone = val === 'present' ? 'present' : val === 'absent' ? 'absent' : val === 'ill' ? 'ill' : 'open';
+                return `<td class="matrix-cell-${tone}">
+                  <div style="display:flex;justify-content:space-between;gap:4px;margin-bottom:4px">
+                    <span class="tag ${r.isMakeup ? 'tag-makeup' : 'tag-regular'}">${r.isMakeup ? t('Make-up', '補堂') : t('Regular', '原班')}</span>
+                    ${saved ? `<strong>${attendanceLabel(val)}</strong>` : ''}
+                  </div>
+                  ${saved ? `<button type="button" class="text-button" style="font-size:11px;color:#755500" data-reopen="${key}">${t('Re-open ○', '重開待選')}</button>` : `
+                    <div class="matrix-marks">
+                      <button type="button" class="matrix-mark matrix-mark-tick${val === 'present' ? ' active' : ''}" data-cell="${key}" data-val="${val === 'present' ? '' : 'present'}">✓</button>
+                      <button type="button" class="matrix-mark matrix-mark-cross${val === 'absent' ? ' active' : ''}" data-cell="${key}" data-val="${val === 'absent' ? '' : 'absent'}">✕</button>
+                      <button type="button" class="matrix-mark matrix-mark-open${val === '' ? ' active' : ''}" data-cell="${key}" data-val="">○</button>
+                    </div>
+                    <select class="matrix-select" data-cell-select="${key}">
+                      <option value=""${val === '' ? ' selected' : ''}>${t('○ Open', '○ 待選')}</option>
+                      <option value="present"${val === 'present' ? ' selected' : ''}>${t('✓ Present', '✓ 出席')}</option>
+                      <option value="absent"${val === 'absent' ? ' selected' : ''}>${t('✕ Absent', '✕ 缺席')}</option>
+                      <option value="ill"${val === 'ill' ? ' selected' : ''}>${t('Ill', '病假')}</option>
+                    </select>
+                  `}
+                </td>`;
+              }).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderStudentProfilePage() {
+  const st = students[selectedStudentId] || students.amy;
+  const studentSessions = sessions.filter(s => s.roster.some(r => r.studentId === st.id));
+  const selected = studentSessions.find(s => s.id === selectedSessionId) || null;
+  return `
+    <section class="panel">
+      <button type="button" class="text-button" data-back-schedule="1">${t('‹ Back to weekly schedule', '‹ 返回每週課表')}</button>
+      <p class="eyebrow" style="margin-top:8px">${t('STUDENT PROFILE', '學員資料')}</p>
+      <h1 style="margin-bottom:4px">${st.name}</h1>
+      <p class="muted">${t('Level', '程度')}: ${st.level[lang]} · ${t(`${st.credits} credits left (use by ${st.expiry})`, `尚餘 ${st.credits} 堂（${st.expiry} 前使用）`)}</p>
+      <h2 style="margin-top:16px">${t('Booked sessions (click a cell for details)', '已預約課堂（點擊方格查看詳情）')}</h2>
+      ${renderCompactGrid(studentSessions)}
+      ${selected ? renderSessionDetail(selected) : ''}
+    </section>
+  `;
+}
+
+function render() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant-HK' : 'en';
+  renderTopBar();
+  const main = document.getElementById('main');
+
+  if (view === 'profile') {
+    main.innerHTML = renderStudentProfilePage();
+  } else {
+    const staff = role === 'coach' || role === 'admin';
+    const list = visibleSessionsForRole();
+    const selected = list.find(s => s.id === selectedSessionId) || null;
+    const title = role === 'coach'
+      ? t('Your teaching schedule', '你的授課時間表')
+      : role === 'admin'
+        ? t('Class schedule', '課堂時間表')
+        : role === 'parent'
+          ? t('Children’s weekly schedule', '子女每週課表')
+          : t('My weekly schedule', '我的每週課表');
+
+    main.innerHTML = `
+      <h1>${title}</h1>
+      ${role === 'parent' ? `<div class="student-picker">${Object.values(students).filter(s => s.guardian).map(s => `<button type="button" class="student-chip${selectedStudentId === s.id ? ' active' : ''}" data-pick-child="${s.id}">${s.name}</button>`).join('')}</div>` : ''}
+      <div class="wk-top-tabs" role="tablist">
+        <button type="button" class="wk-tab${mode === 'week' ? ' wk-tab-active' : ''}" data-mode="week">${t('Week', '每週')}</button>
+        <button type="button" class="wk-tab${mode === 'list' ? ' wk-tab-active' : ''}" data-mode="list">${t('List', '列表')}</button>
+        ${staff ? `<button type="button" class="wk-tab${mode === 'matrix' ? ' wk-tab-active' : ''}" data-mode="matrix">${t('Attendance', '點名表')}</button>` : ''}
+        <button type="button" class="wk-tab${filtersOpen ? ' wk-tab-active' : ''}" data-toggle-filters="1">${t('Filters', '篩選')}</button>
+      </div>
+      ${statusToast ? `<p class="notice">${statusToast}</p>` : ''}
+      ${filtersOpen ? `<div class="panel filter-panel">
+        <div><label>${t('Venue', '場地')}</label><select id="venueFilter"><option value="">${t('All venues', '所有場地')}</option><option value="hp"${venueFilter === 'hp' ? ' selected' : ''}>${t('Harbour Pool', '海港泳池')}</option></select></div>
+        <div><label>${t('View reset', '重設篩選')}</label><button type="button" class="outline" style="width:100%" data-clear-filters="1">${t('Reset filters', '清除篩選')}</button></div>
+      </div>` : ''}
+      ${mode === 'week' ? `${renderCompactGrid(list)}${selected ? renderSessionDetail(selected) : ''}`
+        : mode === 'matrix' && staff ? renderMatrixView(list)
+        : `<div style="display:grid;gap:12px">${list.map(s => renderSessionDetail(s)).join('') || `<p class="panel muted">${t('No classes in this week.', '本週沒有課堂。')}</p>`}</div>`}
+    `;
+  }
+
+  document.getElementById('footer').textContent = t(
+    'SwimCoach Pro · Initial compact weekly schedule preview · Click any session cell to open details, student profile links, Regular/Make-up info and ✓/✕/○ attendance.',
+    'SwimCoach Pro · 精簡每週課表互動預覽 · 點擊任何課節方格即可開啟詳情、學生資料連結、原班／補堂資訊及 ✓/✕/○ 點名。'
+  );
+
+  // Event bindings
+  document.querySelectorAll('[data-role]').forEach(btn => {
+    btn.onclick = () => {
+      role = btn.dataset.role;
+      view = 'schedule';
+      if (role !== 'coach' && role !== 'admin' && mode === 'matrix') mode = 'week';
+      selectedSessionId = null;
+      statusToast = '';
+      if (role === 'student' || role === 'parent') selectedStudentId = 'amy';
+      render();
+    };
+  });
+  document.getElementById('langBtn').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; render(); };
+  document.querySelectorAll('[data-mode]').forEach(btn => { btn.onclick = () => { mode = btn.dataset.mode; statusToast = ''; render(); }; });
+  document.querySelectorAll('[data-toggle-filters]').forEach(btn => { btn.onclick = () => { filtersOpen = !filtersOpen; render(); }; });
+  document.querySelectorAll('[data-clear-filters]').forEach(btn => { btn.onclick = () => { venueFilter = ''; levelFilter = ''; vacanciesOnly = false; render(); }; });
+  document.querySelectorAll('[data-week]').forEach(btn => {
+    btn.onclick = () => {
+      selectedSessionId = null;
+      if (btn.dataset.week === 'prev') weekIndex = Math.max(0, weekIndex - 1);
+      else if (btn.dataset.week === 'next') weekIndex = Math.min(weeks.length - 1, weekIndex + 1);
+      else weekIndex = 0;
+      render();
+    };
+  });
+  const lf = document.getElementById('levelFilter');
+  if (lf) lf.onchange = () => { levelFilter = lf.value; selectedSessionId = null; render(); };
+  const vf = document.getElementById('venueFilter');
+  if (vf) vf.onchange = () => { venueFilter = vf.value; selectedSessionId = null; render(); };
+  document.querySelectorAll('[data-vac-only]').forEach(btn => { btn.onclick = () => { vacanciesOnly = !vacanciesOnly; selectedSessionId = null; render(); }; });
+  document.querySelectorAll('[data-select]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.select;
+      selectedSessionId = selectedSessionId === id ? null : id;
+      statusToast = '';
+      render();
+    };
+  });
+  document.querySelectorAll('[data-student]').forEach(btn => {
+    btn.onclick = () => {
+      selectedStudentId = btn.dataset.student;
+      selectedSessionId = null;
+      view = 'profile';
+      statusToast = '';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+  document.querySelectorAll('[data-pick-child]').forEach(btn => {
+    btn.onclick = () => { selectedStudentId = btn.dataset.pickChild; selectedSessionId = null; render(); };
+  });
+  document.querySelectorAll('[data-back-schedule]').forEach(btn => {
+    btn.onclick = () => { view = 'schedule'; selectedSessionId = null; render(); };
+  });
+  document.querySelectorAll('[data-cell]').forEach(btn => {
+    btn.onclick = () => {
+      const key = btn.dataset.cell;
+      const val = btn.dataset.val;
+      if (!val) delete matrixDraft[key]; else matrixDraft[key] = val;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-cell-select]').forEach(sel => {
+    sel.onchange = () => {
+      const key = sel.dataset.cellSelect;
+      if (!sel.value) delete matrixDraft[key]; else matrixDraft[key] = sel.value;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-col-mark]').forEach(btn => {
+    btn.onclick = () => {
+      const [sid, val] = btn.dataset.colMark.split(':');
+      const s = sessions.find(x => x.id === sid);
+      if (s) for (const r of s.roster) {
+        if (r.attendance) continue;
+        const key = `${sid}:${r.bookingId}`;
+        if (!val) delete matrixDraft[key]; else matrixDraft[key] = val;
+      }
+      render();
+    };
+  });
+  document.querySelectorAll('[data-matrix-save]').forEach(btn => {
+    btn.onclick = () => {
+      const scope = btn.dataset.matrixSave;
+      let count = 0;
+      for (const [key, val] of Object.entries({ ...matrixDraft })) {
+        if (!val) continue;
+        const [sid, bid] = key.split(':');
+        if (scope !== 'all' && sid !== scope) continue;
+        const s = sessions.find(x => x.id === sid);
+        const r = s && s.roster.find(x => x.bookingId === bid);
+        if (r && !r.attendance) { r.attendance = val; delete matrixDraft[key]; count++; }
+      }
+      statusToast = t(`Saved attendance for ${count} ${count === 1 ? 'entry' : 'entries'}.`, `已儲存 ${count} 項點名記錄。`);
+      render();
+    };
+  });
+  document.querySelectorAll('[data-matrix-clear]').forEach(btn => { btn.onclick = () => { matrixDraft = {}; render(); }; });
+  document.querySelectorAll('[data-reopen]').forEach(btn => {
+    btn.onclick = () => {
+      const [sid, bid] = btn.dataset.reopen.split(':');
+      const s = sessions.find(x => x.id === sid);
+      const r = s && s.roster.find(x => x.bookingId === bid);
+      if (r) { r.attendance = null; delete matrixDraft[`${sid}:${bid}`]; statusToast = t('Re-opened cell for selection.', '已重開該格為「○ 待選」。'); render(); }
+    };
+  });
+}
+
+render();
+</script>
+</body>
+</html>
